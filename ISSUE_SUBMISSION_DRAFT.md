@@ -26,11 +26,11 @@ https://github.com/DDDDDD0108/isad-classflow-2503408062
 - D5 05-实施成果/ 与 CHANGELOG.md
 - D6 06-测试报告.md
 - D7 07-部署交付.md
-- D8 08-AI交互过程证明/08-AI交互过程证明.md
+- D8 08-AI交互过程证明.md
 
-AI 交互过程证明路径：
-08-AI交互过程证明/08-AI交互过程证明.md
-（逐条记录见 08-AI交互过程证明/week14-2026-12-11.md；原始对话摘录见 raw-session-excerpt.md）
+AI 交互过程证明路径（考试清单 D8 正式文件）：
+08-AI交互过程证明.md
+（逐条记录见 08-AI交互过程证明/week14-2026-12-11.md；原始对话摘录见 08-AI交互过程证明/raw-session-excerpt.md）
 
 实现摘要：
 - A1 名单导入健壮性：重复/非法学号行号提示、专业缺省、成功/跳过汇总。
