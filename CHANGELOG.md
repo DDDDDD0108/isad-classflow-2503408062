@@ -1,12 +1,42 @@
 # CHANGELOG
 
+## [Week 16] - 2026-12-18
+
+### Added
+
+- `06-测试报告.md`：16 条测试用例（14 条已自动化执行 + 2 条待现场）、2 个缺陷报告、6 项回归检查。
+- `07-部署交付.md`：交付流程、数据入仓约定、sharecode 传递要求、Issue 提交方式、回滚、4+ 监控指标、时间日志、AI 归档确认。
+- `08-AI交互过程证明/08-AI交互过程证明.md`：D8 总索引（时间线、人机分工、采纳/弃用、核验）。
+- `08-AI交互过程证明/raw-session-excerpt.md`：用户消息逐字摘录附件。
+- `ISSUE_SUBMISSION_DRAFT.md`：Issue 标题/正文草稿与提交前检查清单。
+
+### Changed
+
+- `05-实施成果/tests/classflow-week15.test.js`：扩充至 14 条自动化用例，全部 PASS。
+- `05-实施成果/README.md`、`CHANGELOG.md`：同步更新测试输出为 14/14。
+- `08-AI交互过程证明/week14-2026-12-11.md`：追加 A11 与 Week 16 核验记录。
+- `README.md`：D6–D8 状态更新为已完成，附 Issue 草稿说明。
+
+### Verification
+
+```bash
+node tests/classflow-week15.test.js   # 14/14 PASS
+git status -sb                       # 与 origin/main 同步
+```
+
+### Pending
+
+- 课堂现场演示与验证记录（D7 §1.5 / Issue 正文“待填”字段）必须由本人现场补填，不得预填。
+
+---
+
 ## [Week 15] - 2026-12-18
 
 ### Added
 
 - `04-详细设计.md`：ER 图、`cf_classroom` DDL、课堂数据入仓字段规范、两张时序图、线框与状态图、安全/公平性设计。
 - `05-实施成果/data-export.js`：名单脱敏 JSON、弹幕/答卷 CSV、题目 JSON、清单生成模块。
-- `05-实施成果/tests/classflow-week15.test.js`：7 条 Node 自动化测试。
+- `05-实施成果/tests/classflow-week15.test.js`：14 条 Node 自动化测试（Week 16 扩充）。
 - `data/classroom/ISAD/2026-12-18/`：样本过程化课堂数据（名单、弹幕、题目、答卷、清单），学号脱敏。
 - `05-实施成果/README.md`：实现说明、验证命令与运行输出、兼容性说明。
 
@@ -48,10 +78,17 @@ PASS  TC-04 专业为空填未填写并标记
 PASS  TC-06 消息按 id 去重
 PASS  TC-09 答题统计 CSV 含占比与正确率
 PASS  TC-12 入仓学号脱敏且不含明文
+PASS  TC-02 非法学号给出行号并跳过
+PASS  TC-03 空行跳过并计入汇总
+PASS  TC-05 追加模式拦截已有学号
+PASS  TC-08 无作答统计导出空状态
+PASS  TC-11 名单入仓 JSON 不含明文学号
+PASS  TC-14 v1.0 名单解析保持兼容
+PASS  TC-15 回归：名单 JSON 状态字段保持 v1.0 口径
 PASS  TC-13 教师码无明文且仅存 SHA-256 摘要
 PASS  TC-07 poll 连续 3 次失败自动停止并回调降级
 
-ALL PASS: 7 cases
+ALL PASS: 14 cases
 ```
 
 ### Data Archiving

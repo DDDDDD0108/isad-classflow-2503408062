@@ -103,6 +103,57 @@ ok("TC-12 入仓学号脱敏且不含明文", function(){
   assert.ok(text.indexOf("2503****062") > -1);
 });
 
+ok("TC-02 非法学号给出行号并跳过", function(){
+  var parsed = {hasHeader:true, header:["学号","姓名"], rows:[["abc123","示例甲"]]};
+  var r = CF.validateRoster(parsed, {学号:0, 姓名:1}, []);
+  assert.strictEqual(r.summary.success, 0);
+  assert.strictEqual(r.issues[0].rowNo, 2);
+  assert.strictEqual(r.issues[0].type, "invalid_sid");
+});
+
+ok("TC-03 空行跳过并计入汇总", function(){
+  var parsed = {hasHeader:true, header:["学号","姓名"], rows:[["",""]]};
+  var r = CF.validateRoster(parsed, {学号:0, 姓名:1}, []);
+  assert.strictEqual(r.summary.success, 0);
+  assert.strictEqual(r.summary.skipped, 1);
+  assert.strictEqual(r.issues[0].type, "empty_row");
+});
+
+ok("TC-05 追加模式拦截已有学号", function(){
+  var parsed = {hasHeader:false, header:["c0","c1"], rows:[["2503408001","示例乙"]]};
+  var r = CF.validateRoster(parsed, {学号:0, 姓名:1}, ["2503408001"]);
+  assert.strictEqual(r.summary.success, 0);
+  assert.strictEqual(r.issues[0].type, "duplicate_sid");
+});
+
+ok("TC-08 无作答统计导出空状态", function(){
+  var r = CF.exportStatsCsv(9, {counts:[0,0,0,0], total:0, answerIndex:0, rate:null});
+  assert.ok(r.content.indexOf("不可计算") > -1);
+  assert.ok(r.content.indexOf("—") > -1);
+});
+
+ok("TC-11 名单入仓 JSON 不含明文学号", function(){
+  var text = DataExport.rosterToJson({学生:[{序号:1, 学号:"2503408062", 姓名:"示例甲", 专业:"档案学", 状态:"正常", 备注:""}]}, "ISAD", "2026-12-18T20:00:00+08:00");
+  assert.strictEqual(text.indexOf("2503408062"), -1);
+  assert.ok(text.indexOf("学号脱敏") > -1);
+});
+
+ok("TC-14 v1.0 名单解析保持兼容", function(){
+  var csv = CF.parseText("学号,姓名,专业\n2503408001,示例甲,档案学");
+  assert.strictEqual(csv.rows.length, 1);
+  assert.strictEqual(csv.hasHeader, true);
+  var json = CF.parseText('[{"学号":"2503408002","姓名":"示例乙"}]');
+  assert.strictEqual(json.rows.length, 1);
+  assert.ok(json.json === true);
+});
+
+ok("TC-15 回归：名单 JSON 状态字段保持 v1.0 口径", function(){
+  CF.getRoster().学生.push({序号:1, 学号:"2503408001", 姓名:"示例甲", 专业:"档案学", 状态:"正常", 备注:""});
+  var text = CF.rosterJson();
+  assert.ok(text.indexOf('"状态"') > -1);
+  assert.ok(text.indexOf("正常") > -1);
+});
+
 ok("TC-13 教师码无明文且仅存 SHA-256 摘要", function(){
   var src = fs.readFileSync(path.join(__dirname, "..", "classflow-cloud.js"), "utf8");
   assert.strictEqual(src.indexOf("isad-teacher-2026"), -1);

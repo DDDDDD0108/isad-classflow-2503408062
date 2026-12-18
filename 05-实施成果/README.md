@@ -78,10 +78,17 @@ PASS  TC-04 专业为空填未填写并标记
 PASS  TC-06 消息按 id 去重
 PASS  TC-09 答题统计 CSV 含占比与正确率
 PASS  TC-12 入仓学号脱敏且不含明文
+PASS  TC-02 非法学号给出行号并跳过
+PASS  TC-03 空行跳过并计入汇总
+PASS  TC-05 追加模式拦截已有学号
+PASS  TC-08 无作答统计导出空状态
+PASS  TC-11 名单入仓 JSON 不含明文学号
+PASS  TC-14 v1.0 名单解析保持兼容
+PASS  TC-15 回归：名单 JSON 状态字段保持 v1.0 口径
 PASS  TC-13 教师码无明文且仅存 SHA-256 摘要
 PASS  TC-07 poll 连续 3 次失败自动停止并回调降级
 
-ALL PASS: 7 cases
+ALL PASS: 14 cases
 ```
 
 ### 3.3 样本入仓文件
