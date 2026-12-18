@@ -223,6 +223,7 @@
 <span class="mod mod-kb">案例 · 生产级 Agentic Workflow</span>
     <p>Claygent（网络扫描做潜客研究）；ServiceNow AI Agents（工单触发→知识库 RAG→生成处理建议，决策权留人类）。</p>
     <div class="callout src">📚 来源：ima 知识库《智能体宇宙》。</div>
+<div class="cf-quiz-slot" data-cf-quiz="c72" aria-label="随堂测 7.2 工作流嵌套"></div>
 <h3 class="sec-h" id="s73">7.3　多 Agent 模式</h3>
     <p><b>父 Agent</b>：调度中心，按各子 Agent"适用场景"分发，保留全局配置；不满足时回退父 Agent。<b>子 Agent A/B/C</b>：各具专长（订单/促销/人工），独立提示词与技能。<b>跳转机制</b>：输入满足某 Agent 触发条件即移交（如含"人工/投诉"跳转人工客服）。适用于智能客服、深度报告、虚拟公司等。</p>
     <div class="callout tip">
@@ -264,6 +265,7 @@
   </table>
 </div>
 <p><b>案例论述：</b>学生搭 B 包多 Agent 时常设“查书 Agent + 推荐 Agent + 人工 Agent”，结果用户说了“我在找知识组织方面的书”，推荐 Agent 又问一遍需求——典型信息孤岛。改造方法：定义一个共享状态对象 <code>session_context</code>，查书 Agent 写入“已识别主题=知识组织、文献类型=图书”，推荐与人工 Agent 直接读取，不再重复提问；转人工时把该对象连同对话摘要一起写进工单。<b>多 Agent 协作的本质不是“多几个角色”，而是“定义清楚交接什么”</b>——这与第 3 章 RTM、第 9 章追踪矩阵是同一种工程思维：凡交接，必有编号与格式。</p>
+<div class="cf-quiz-slot" data-cf-quiz="c74" aria-label="随堂测 7.4 多Agent vs 工作流"></div>
 <h3 class="sec-h" id="s75">7.5　代码节点与变量聚合实操</h3>
     <p>代码节点输入/输出：所有上游数据封装在 params（如 const city = params['city']）；输出必须对象返回（即使单值）。能力：数据转换、计算、调外部 API。变量聚合"取首个非空"避免分支不确定性报错。组合案例：合同金额审查 = 读取→解析(大模型,Object)→代码(Python审查)→报告；知识问答 = 联网/头条/大模型三路并行，变量聚合按优先级取首非空。</p>
 
@@ -447,5 +449,6 @@
 <script src="../app.js"></script>
 <script src="../classflow-cloud.js"></script>
 <script src="../classflow.js"></script>
+<script src="../textbook-quiz.js"></script>
 </body>
 </html>

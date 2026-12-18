@@ -245,6 +245,7 @@
 <span class="mod mod-kb" data-page-node-id="NsWJo2S6ZRzm2jwjsv8qfU">前沿 · 上下文工程（Context Engineering）</span>
     <p data-page-node-id="vqqnQwYNNXpGuZ0gAMP3yl">从"提示工程"升级到"上下文工程"：系统化组织进入模型的全部上下文（指令/知识 RAG/工具描述/记忆/历史与中间结果），在有限窗口内最大化有效信息、抑制噪声与幻觉。</p>
     <div class="callout src" data-page-node-id="LDaMHNzOAmMljsCZirpFbG">📚 来源：ima 知识库《智能体宇宙》《AI前沿研究报告》。</div>
+<div class="cf-quiz-slot" data-cf-quiz="c52" aria-label="随堂测 5.2 提示词优化闭环"></div>
 <h3 class="sec-h" id="s53">5.3　知识库与 RAG 工作原理</h3>
     <p data-page-node-id="IpDv23BmgRnjWyOByTfdiQ"><span class="term" data-def="RAG（检索增强生成）：先检索外部知识再生成回答，弥补大模型参数化知识的静态与幻觉问题。" data-page-node-id="qAAZty1pf0vhch8ypWfnRm">RAG</span> = 检索 + 增强 + 生成，先"查证"再"言"。流程：文本分段（500~1000 字符）→ Embedding 向量化 → 存入向量库；检索分语义/全文/混合；再把召回片段与问题拼接交大模型。<b data-page-node-id="WLP2ISbzcVh5U9bTZZEQXD">价值：减少幻觉、知识实时、可解释、领域适配</b>。</p>
     <div class="callout tip">
@@ -276,6 +277,7 @@
   </table>
 </div>
 <p><b>案例论述：</b>B 包用户问“有没有关于知识组织的中文图书？”学生直接把整本馆藏表作为一个文件上传，结果模型返回了三期期刊和一本地图册。用六步复盘：切分单位为“整表”，一条记录被拆散；未做重排，召回的相似词“知识”“组织”分别命中不同字段。改造方案：按书目记录切分、每条保留“题名/主题词/馆藏地/文献类型”四个字段、召回后按“文献类型=图书”做过滤重排、生成时强制附来源字段。改造后同一问题返回准确。<b>RAG 的质量不取决于模型多新，而取决于这六步有没有被逐项记录与验证</b>——这正是第 5 章实验要求“参数实验 P-”的原因。</p>
+<div class="cf-quiz-slot" data-cf-quiz="c53" aria-label="随堂测 5.3 RAG"></div>
 <h3 class="sec-h" id="s54">5.4　知识库类型与召回排序</h3>
     <table data-page-node-id="ri1ihX0mGchGak0yjXxAvT">
       <thead data-page-node-id="CdV1EBe7iXGQ76efBgMJf5"><tr data-page-node-id="89gcv3oaDqbT3Mc97QBMy9"><th data-page-node-id="KzIG1Qh589cIslGQ8dDIB8">类型</th><th data-page-node-id="PMgmtKPVsIrGIkLerpQ6tD">适用</th><th data-page-node-id="zoMrgq5HTEgINDWPGWNntp">要点</th></tr></thead>
@@ -533,5 +535,6 @@
 <script src="../app.js"></script>
 <script src="../classflow-cloud.js"></script>
 <script src="../classflow.js"></script>
+<script src="../textbook-quiz.js"></script>
 </body>
 </html>

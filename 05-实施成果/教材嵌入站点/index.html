@@ -30,18 +30,19 @@
 
 <div class="doc"><main class="content">
   <section class="home-hero">
-    <h1>把互动嵌进教材正文：读到哪，练到哪</h1>
-    <p>本站在教师数字教材基础上做增量改进：保留原章节页与脚本，在正文小节后内嵌随堂测卡片，复用改进后的统计口径与数据入仓规范。学号 2503408062 / 邢杜鑫，对应考试重点方向 4（数字教材内嵌随堂测）。</p>
-    <a class="btn btn-primary" href="html教材/ch08.html">进入改造后的第8章 →</a>
-    <a class="btn btn-ghost" href="演示台.html">打开逐项演示台</a>
+    <h1>把互动嵌进教材全文：读到哪，练到哪</h1>
+    <p>本站在教师数字教材基础上做增量改进：保留全部 9 章原文与图片，在每章核心小节正文后内嵌随堂测卡片（共 19 题），复用改进后的统计口径与数据入仓规范。学号 2503408062 / 邢杜鑫，对应考试重点方向 4（数字教材内嵌随堂测）。</p>
+    <a class="btn btn-primary" href="html教材/index.html">进入教材门户（全 9 章） →</a>
+    <a class="btn btn-ghost" href="html教材/ch08.html">直接看第8章随堂测</a>
+    <a class="btn btn-ghost" href="演示台.html">逐项演示台</a>
   </section>
 
   <div class="home-note">
-    <b>现场演示路径（零依赖）</b>：点上方「进入改造后的第8章」，滚动到 <b>8.1 / 8.2 / 8.5</b> 小节，正文里各有随堂测卡片——选题作答即判对错、显示各选项人数占比与正确率，可导出 CSV、可查看脱敏入仓文本。全程本地运行，不联网、不写云端生产数据、不需要 PAT / sharecode。
+    <b>现场演示路径（零依赖）</b>：点上方「进入教材门户」任选章节——每章核心小节正文后都有随堂测卡片（第1章 1.1/1.2、第2章 2.1/2.3 …… 第9章 9.1.1/9.1.2，共 19 题）。选题作答即判对错、显示各选项人数占比与正确率，可导出 CSV、可查看脱敏入仓文本。全程本地运行，不联网、不写云端生产数据、不需要 PAT / sharecode。
   </div>
 
   <div class="home-grid">
-    <div class="home-card"><span class="tag">方向 4 · 主成果</span><h3>教材内嵌随堂测</h3><p>脚本注入，正文小节就地渲染卡片；不覆盖 ClassFlow，与 app.js / 悬浮 dock 并存。作答存 localStorage，离线可用。</p><a href="html教材/ch08.html">查看改造页 →</a></div>
+    <div class="home-card"><span class="tag">方向 4 · 主成果</span><h3>全 9 章内嵌随堂测</h3><p>9 章正文共嵌 19 张随堂测卡，脚本注入就地渲染；不覆盖 ClassFlow，与 app.js / 悬浮 dock 并存。作答存 localStorage，离线可用。</p><a href="html教材/index.html">查看教材门户 →</a></div>
     <div class="home-card"><span class="tag">A1</span><h3>名单导入健壮性</h3><p>重复学号与非法格式精准给出行号，专业缺省标注，导入给出成功/跳过汇总。演示台中可现场粘贴名单验证。</p><a href="演示台.html">打开演示台 →</a></div>
     <div class="home-card"><span class="tag">A4</span><h3>答题统计增强</h3><p>各选项人数与占比、正确率、无作答空状态显示“不可计算”、CSV 真下载，随堂测卡片中已集成。</p><a href="html教材/ch08.html">查看随堂测 →</a></div>
     <div class="home-card"><span class="tag">A2 / A3</span><h3>互动可靠性与身份摘要</h3><p>消息按 id 去重、连续失败降级；教师码改 SHA-256 摘要校验（演示码非生产码，前端摘要非服务端鉴权）。</p><a href="演示台.html">打开演示台 →</a></div>
