@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassFlow 优化成果演示台 · 2503408062 邢杜鑫</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1f2329; --sub:#646a73; --line:#e5e6eb;
+    --brand:#2b5aed; --brand-d:#1b3fb5; --ok:#0a7d3f; --ok-bg:#e8f7ee;
+    --warn:#b26a00; --warn-bg:#fff7e6; --err:#c0392b; --err-bg:#fdecea;
+    --chip:#eef2ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:linear-gradient(120deg,#2b5aed,#1b3fb5);color:#fff;padding:22px 28px}
+  header h1{margin:0 0 6px;font-size:22px;font-weight:700}
+  header .meta{opacity:.92;font-size:13px}
+  header .badges{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  header .badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:999px;font-size:12px}
+  .wrap{max-width:1080px;margin:22px auto;padding:0 18px}
+  .notice{background:var(--chip);border:1px solid #d6e0ff;border-radius:10px;padding:12px 16px;font-size:13px;color:#243b8a;margin-bottom:18px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;font-size:13px;color:var(--sub);transition:.15s}
+  .tab.active{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+  .panel.active{display:block}
+  .panel h2{margin:0 0 4px;font-size:18px}
+  .panel .lead{color:var(--sub);margin:0 0 16px;font-size:13px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+  label{display:block;font-weight:600;font-size:13px;margin:12px 0 6px}
+  textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:13px/1.5 Consolas,Menlo,monospace;background:#fbfbfc;color:var(--ink)}
+  textarea{min-height:150px;resize:vertical}
+  button{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+  button:hover{background:var(--brand-d)}
+  button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  button.ghost:hover{background:var(--chip)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .out{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+  .summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .kpi{background:var(--chip);border-radius:8px;padding:8px 14px;font-size:13px}
+  .kpi b{font-size:18px;color:var(--brand)}
+  .kpi.ok b{color:var(--ok)} .kpi.err b{color:var(--err)}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+  th{background:#f7f8fa;font-weight:600}
+  tr.bad td{background:var(--err-bg)}
+  tr.warn td{background:var(--warn-bg)}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .pill.err{background:var(--err-bg);color:var(--err)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .log{background:#1f2329;color:#d6dbe3;border-radius:8px;padding:14px;font:12px/1.7 Consolas,Menlo,monospace;max-height:300px;overflow:auto;white-space:pre-wrap}
+  .pass{color:#7ee2a8} .fail{color:#ff9c8f} .dim{color:#8b93a1}
+  pre.code{background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.6 Consolas,Menlo,monospace;overflow:auto;max-height:280px}
+  .hint{font-size:12px;color:var(--sub);margin-top:8px}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:6px 0 14px}
+  .flow span{background:#f0f2f5;border-radius:6px;padding:4px 9px}
+  .steps{counter-reset:s;padding-left:20px}
+  .steps li{margin:5px 0}
+  footer{text-align:center;color:var(--sub);font-size:12px;padding:26px 18px 40px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+  .dot.g{background:var(--ok)} .dot.r{background:var(--err)}
+</style>
+</head>
+<body>
+<header>
+  <h1>ClassFlow 优化成果演示台</h1>
+  <div class="meta">《信息系统分析与设计》期末上机 · 学号 2503408062 · 邢杜鑫 · 改进现有网页端</div>
+  <div class="badges">
+    <span class="badge">A1 名单导入健壮性</span>
+    <span class="badge">A4 答题统计增强</span>
+    <span class="badge">A2 云端互动可靠性</span>
+    <span class="badge">A3 教师身份摘要校验</span>
+    <span class="badge">过程化课堂数据入仓</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice">
+    <b>使用说明</b>：本演示台是<b>自包含单文件</b>，所有逻辑在本机浏览器执行，不联网、不加载云端 SDK、不写入任何生产数据，也不需要 PAT / sharecode。直接双击打开即可演示；每个模块都内嵌了与交付源码一致的校验 / 去重 / 导出 / 摘要逻辑，可对照 <code>05-实施成果/</code> 与 <code>06-测试报告.md</code>。
+  </div>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-t="a1">① A1 名单健壮性</div>
+    <div class="tab" data-t="a4">② A4 统计增强</div>
+    <div class="tab" data-t="a2">③ A2 互动可靠性</div>
+    <div class="tab" data-t="a3">④ A3 身份摘要</div>
+    <div class="tab" data-t="data">⑤ 数据入仓</div>
+    <div class="tab" data-t="selftest">⑥ 一键自检</div>
+  </div>
+
+  <!-- A1 -->
+  <section class="panel active" id="p-a1">
+    <h2>A1 · 名单导入健壮性</h2>
+    <p class="lead">痛点：重复学号、非法学号、专业缺失无校验。改进：按行号拦截、专业缺省填“未填写”、成功 / 跳过汇总。</p>
+    <div class="flow"><span>粘贴名单</span>→<span>validateRoster()</span>→<span>逐行校验</span>→<span>预览高亮</span>→<span>汇总</span></div>
+    <div class="grid2">
+      <div>
+        <label>测试名单（CSV 文本，含表头）</label>
+        <textarea id="a1Input">学号,姓名,专业
+2503408001,张三,信息资源管理
+2503408001,李四,档案学
+abc123,王五,图书馆学
+2503408003,赵六,
+2503408004,孙七,数据科学
+, ,</textarea>
+        <div class="btnrow">
+          <button id="a1Run">解析并预览</button>
+          <button class="ghost" id="a1Reset">恢复示例</button>
+        </div>
+      </div>
+      <div>
+        <label>预期可观察的现象</label>
+        <ol class="steps">
+          <li>重复学号 <b>2503408001</b>（第 3 行）被跳过</li>
+          <li>非法学号 <b>abc123</b>（第 4 行）给出行号</li>
+          <li>专业为空（第 5 行）填“未填写”并标记</li>
+          <li>空行（第 7 行）跳过</li>
+          <li>顶部显示“成功 N / 跳过 M”</li>
+        </ol>
+        <p class="hint">列映射：第 1 列=学号，第 2 列=姓名，第 3 列=专业（与交付代码 guessMapping 一致）。</p>
+      </div>
+    </div>
+    <div class="out" id="a1Out"></div>
+  </section>
+
+  <!-- A4 -->
+  <section class="panel" id="p-a4">
+    <h2>A4 · 答题统计增强</h2>
+    <p class="lead">痛点：统计维度单一、无作答时报错。改进：各选项人数与占比、正确率、空状态、CSV 导出。</p>
+    <div class="grid2">
+      <div>
+        <label>模拟作答分布（题号 #101，正确答案 A）</label>
+        <table>
+          <tr><th>选项</th><th>人数</th></tr>
+          <tr><td>A（正确）</td><td><input type="text" id="a4A" value="2" style="width:70px"></td></tr>
+          <tr><td>B</td><td><input type="text" id="a4B" value="1" style="width:70px"></td></tr>
+          <tr><td>C</td><td><input type="text" id="a4C" value="1" style="width:70px"></td></tr>
+          <tr><td>D</td><td><input type="text" id="a4D" value="0" style="width:70px"></td></tr>
+        </table>
+        <div class="btnrow">
+          <button id="a4Run">计算统计</button>
+          <button class="ghost" id="a4Empty">演示空状态</button>
+          <button class="ghost" id="a4Csv">导出 CSV</button>
+        </div>
+      </div>
+      <div>
+        <label>正确率口径</label>
+        <p class="hint" style="margin-top:0">正确率 = 正确选项人数 ÷ 总作答人数。当前示例 2÷4 = <b>50%</b>（与 <code>answers.csv</code> + <code>questions.json</code> 复算一致）。空状态显示“不可计算”，不把 0 人误读为全员答错。</p>
+        <label>导出文件预览</label>
+        <pre class="code" id="a4CsvPreview">点击“计算统计”后，此处显示将导出的 CSV 内容。</pre>
+      </div>
+    </div>
+    <div class="out" id="a4Out"></div>
+  </section>
+
+  <!-- A2 -->
+  <section class="panel" id="p-a2">
+    <h2>A2 · 云端互动可靠性</h2>
+    <p class="lead">痛点：重复弹幕、轮询空转、定时器叠加。改进：按 id 去重、连续失败降级、页面可见补拉、防叠加。</p>
+    <div class="grid2">
+      <div>
+        <label>弹幕消息流（含重复 id）</label>
+        <textarea id="a2Input" style="min-height:110px">[{id:1,text:"第一条"},{id:2,text:"第二条"},{id:1,text:"第一条(重复)"},{id:3,text:"第三条"},{id:2,text:"第二条(重复)"}]</textarea>
+        <div class="btnrow">
+          <button id="a2Dedupe">去重演示</button>
+          <button class="ghost" id="a2Degrade">模拟连续 3 次失败</button>
+          <button class="ghost" id="a2Visible">模拟页面重新可见</button>
+        </div>
+      </div>
+      <div>
+        <label>失败降级规则</label>
+        <ol class="steps">
+          <li>poll 连续失败 <b>3 次</b>自动 clearInterval</li>
+          <li>回调 onError 一次 → 进入降级态</li>
+          <li>状态栏显示“同步已暂停”</li>
+          <li>页面重新可见时补拉一次，仍走同一套去重</li>
+          <li>running 标志防止定时器叠加</li>
+        </ol>
+        <p class="hint">演示不触发任何网络请求，全部用本地数据模拟。</p>
+      </div>
+    </div>
+    <div class="out" id="a2Out"></div>
+  </section>
+
+  <!-- A3 -->
+  <section class="panel" id="p-a3">
+    <h2>A3 · 教师身份摘要校验（加分）</h2>
+    <p class="lead">痛点：前端明文口令比对。改进：源码只存 SHA-256 摘要 + 盐，比对摘要；UI 明示安全边界。本演示使用独立演示码，不涉及生产教师码。</p>
+    <div class="flow"><span>输入演示码</span>→<span>SHA-256(code|salt)</span>→<span>比对摘要</span>→<span>结果</span></div>
+    <div class="grid2">
+      <div>
+        <label>演示码（正确值：<code>demo1234</code>）</label>
+        <input type="text" id="a3Input" placeholder="输入 demo1234 试一次">
+        <div class="btnrow">
+          <button id="a3Run">校验身份</button>
+          <button class="ghost" id="a3Wrong">试错误码</button>
+        </div>
+        <p class="hint">演示盐值 <code>demo-salt-2026</code>；目标摘要在页面中硬编码为演示值。生产实现中摘要来自 <code>classflow-cloud.js</code>，页面无明文码。</p>
+      </div>
+      <div>
+        <label>源码 / 控制台检查</label>
+        <pre class="code">teacherCodeHash: "5cd111…"  // 仅摘要
+teacherSalt:     "demo-salt-2026" // 盐
+checkTeacherCode(code):
+  sha256(code + "|" + salt) === hash</pre>
+        <p class="hint">安全边界：前端摘要校验只提高“直接读源码”的门槛，<b>不是服务端鉴权</b>；生产环境需服务端签发令牌。UI 已如实说明。</p>
+      </div>
+    </div>
+    <div class="out" id="a3Out"></div>
+  </section>
+
+  <!-- Data -->
+  <section class="panel" id="p-data">
+    <h2>过程化课堂数据入仓（加分）</h2>
+    <p class="lead">把名单 / 弹幕 / 题目 / 答卷以可阅读、可版本化的文本纳入仓库，学号脱敏，不写生产数据。</p>
+    <div class="grid2">
+      <div>
+        <label>名单 → roster.json（脱敏预览）</label>
+        <textarea id="dRoster" style="min-height:96px">[{学号:"2503408001",姓名:"张三",专业:"信息资源管理",状态:"正常"},{学号:"2503408002",姓名:"李四",专业:"",状态:"正常"}]</textarea>
+        <div class="btnrow">
+          <button id="dRun">生成入仓文本</button>
+          <button class="ghost" id="dDownload">下载 roster.json</button>
+        </div>
+      </div>
+      <div>
+        <label>入仓约定</label>
+        <table>
+          <tr><th>项</th><th>约定</th></tr>
+          <tr><td>路径</td><td>data/classroom/{课堂号}/{日期}/</td></tr>
+          <tr><td>文件</td><td>roster.json / danmaku.csv / questions.json / answers.csv / MANIFEST.json</td></tr>
+          <tr><td>格式</td><td>JSON(UTF-8) + CSV(UTF-8 BOM)</td></tr>
+          <tr><td>频率</td><td>每堂课后一次</td></tr>
+          <tr><td>隐私</td><td>学号 2503****062，答卷仅记课堂昵称</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="out" id="dOut"><pre class="code" id="dPreview">点击“生成入仓文本”查看结果。</pre></div>
+  </section>
+
+  <!-- Self test -->
+  <section class="panel" id="p-selftest">
+    <h2>一键自检（对应 06-测试报告.md）</h2>
+    <p class="lead">点击运行一组与交付测试同口径的断言，现场展示“可重复运行、结果可复核”。</p>
+    <div class="btnrow"><button id="stRun">运行全部自检</button></div>
+    <div class="out"><div class="log" id="stLog">等待运行…</div></div>
+  </section>
+</div>
+
+<footer>
+  <span class="dot g"></span>本地演示 · 无网络请求 · 无凭据 · 无生产数据写入　|　
+  演示要点与提交清单见 <code>07-部署交付.md</code> · <code>ISSUE_SUBMISSION_DRAFT.md</code>
+</footer>
+
+<script>
+"use strict";
+/* ===== 以下逻辑与 05-实施成果/ 交付源码保持一致（本地演示版，无网络 / 无凭据） ===== */
+function trim(v){ return String(v==null?"":v).trim(); }
+function csvCell(v){ var s=String(v==null?"":v); return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function toCsv(matrix){ return "\ufeff"+matrix.map(function(r){return r.map(csvCell).join(",");}).join("\r\n"); }
+function maskSid(sid){ var s=trim(sid); return !s?"":(s.length<=4?s:s.slice(0,4)+"****"+s.slice(-3)); }
+var STATUS=["正常","请假","缺勤","迟到","早退","其他"];
+
+function parseRosterText(text){
+  var lines=String(text||"").split(/\r?\n/).filter(function(l){return l.trim();});
+  if(!lines.length) return {header:[],rows:[],hasHeader:false};
+  var header=lines[0].split(",").map(trim);
+  var isHeader=/学号|姓名|sid|name|学号/i.test(lines[0]);
+  var body=isHeader?lines.slice(1):lines;
+  var rows=body.map(function(l){return l.split(",").map(trim);});
+  return {header:header,rows:rows,hasHeader:isHeader};
+}
+function validateRoster(parsed, mapping, existingSids){
+  var seen={}; (existingSids||[]).forEach(function(s){if(s)seen[String(s)]=true;});
+  var validRows=[],issues=[],skipped=0;
+  var offset=parsed&&parsed.hasHeader?1:0;
+  var rows=(parsed&&parsed.rows)||[];
+  rows.forEach(function(row,idx){
+    var rowNo=idx+1+offset;
+    var sid=mapping.学号!==undefined?trim(row[mapping.学号]):"";
+    var name=mapping.姓名!==undefined?trim(row[mapping.姓名]):"";
+    if(!sid&&!name){ skipped++; issues.push({rowNo:rowNo,type:"empty_row",reason:"学号与姓名均为空，已跳过"}); return; }
+    if(sid&&!/^\d{8,12}$/.test(sid)){ skipped++; issues.push({rowNo:rowNo,type:"invalid_sid",reason:"学号须为 8–12 位数字，当前值："+sid}); return; }
+    if(sid&&seen[sid]){ skipped++; issues.push({rowNo:rowNo,type:"duplicate_sid",reason:"学号重复："+sid}); return; }
+    var major=mapping.专业!==undefined?trim(row[mapping.专业]):"";
+    var majorMissing=!major; if(majorMissing) major="未填写";
+    var status=STATUS.indexOf(trim(row[mapping.状态]))>-1?trim(row[mapping.状态]):"正常";
+    validRows.push({序号:validRows.length+1,学号:sid||("—"+(validRows.length+1)),姓名:name||"（未填）",专业:major,状态:status});
+    if(sid)seen[sid]=true;
+    if(majorMissing)issues.push({rowNo:rowNo,type:"empty_major",level:"warn",reason:"专业为空，已填“未填写”"});
+  });
+  return {validRows:validRows,issues:issues,skipped:skipped,summary:{success:validRows.length,skipped:skipped}};
+}
+function dedupeMessages(rows, seen){
+  if(!Array.isArray(rows))return[];
+  var out=[]; rows.forEach(function(r){var id=Number(r&&r.id); if(!id||seen[id])return; seen[id]=true; out.push(r);});
+  return out;
+}
+function exportStatsCsv(qid, s){
+  s=s||{counts:[0,0,0,0],total:0,rate:null};
+  var rateText=s.rate===null||typeof s.rate==="undefined"?"不可计算":(s.rate+"%");
+  var matrix=[["题号","选项","人数","占比","正确率"]];
+  ["A","B","C","D"].forEach(function(k,i){
+    var pct=s.total?Math.round((s.counts[i]||0)*100/s.total)+"%":"—";
+    matrix.push([qid,k,s.counts[i]||0,pct,rateText]);
+  });
+  return {filename:"答题统计-"+qid+".csv",content:"\ufeff"+matrix.map(function(r){return r.map(csvCell).join(",");}).join("\r\n")};
+}
+function downloadText(text,filename){
+  try{var blob=new Blob([text],{type:"text/plain;charset=utf-8"});var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},1500);return true;}catch(e){return false;}
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* ===== 纯 JS SHA-256（file:// 下可用，用于摘要校验演示） ===== */
+var SHA256=(function(){
+  function rotr(x,n){return(x>>>n)|(x<<(32-n));}
+  var KK=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function hex(s){ // UTF-8 bytes
+    var bytes=[],i,c;
+    for(i=0;i<s.length;i++){c=s.charCodeAt(i);
+      if(c<0x80)bytes.push(c);
+      else if(c<0x800){bytes.push(0xc0|(c>>6),0x80|(c&0x3f));}
+      else{bytes.push(0xe0|(c>>12),0x80|((c>>6)&0x3f),0x80|(c&0x3f));}}
+    return bytes;
+  }
+  return function(str){
+    var bytes=hex(str), len=bytes.length;
+    bytes.push(0x80);
+    while(bytes.length%64!==56)bytes.push(0);
+    var bitLen=len*8;
+    bytes.push(0,0,0,0,(bitLen>>>24)&255,(bitLen>>>16)&255,(bitLen>>>8)&255,bitLen&255);
+    var h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var w=new Array(64);
+    for(var off=0;off<bytes.length;off+=64){
+      for(var i=0;i<16;i++)w[i]=(bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3];
+      for(i=16;i<64;i++){var s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);var s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+      var a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+      for(i=0;i<64;i++){var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);var ch=(e&f)^(~e&g);var t1=(hh+S1+ch+KK[i]+w[i])|0;var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);var maj=(a&b)^(a&c)^(b&c);var t2=(S0+maj)|0;
+        hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;}
+      h[0]=(h[0]+a)|0;h[1]=(h[1]+b)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+d)|0;h[4]=(h[4]+e)|0;h[5]=(h[5]+f)|0;h[6]=(h[6]+g)|0;h[7]=(h[7]+hh)|0;
+    }
+    return h.map(function(x){return("00000000"+(x>>>0).toString(16)).slice(-8);}).join("");
+  };
+})();
+var DEMO_SALT="demo-salt-2026";
+var DEMO_HASH="5cd111484c000f526583cb99f4a15ea09668b1b438618c5da415df8331b92a0a";
+
+/* ===== 交互绑定 ===== */
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(function(el){el.classList.toggle('active',el.dataset.t===t);});
+  document.querySelectorAll('.panel').forEach(function(el){el.classList.toggle('active',el.id==='p-'+t);});
+}
+document.getElementById('tabs').addEventListener('click',function(e){
+  var t=e.target.closest('.tab'); if(t) showTab(t.dataset.t);
+});
+
+// A1
+function renderA1(){
+  var parsed=parseRosterText(document.getElementById('a1Input').value);
+  var mapping={学号:0,姓名:1,专业:2,状态:3};
+  var res=validateRoster(parsed,mapping,[]);
+  var issueHtml=res.issues.length
+    ? '<ul>'+res.issues.map(function(i){return '<li><span class="pill '+(i.level==='warn'?'warn':'err')+'">第'+i.rowNo+'行 · '+esc(i.type)+'</span> '+esc(i.reason)+'</li>';}).join('')+'</ul>'
+    : '<p class="pill ok">全部通过，无问题</p>';
+  var table='<table><tr><th>序号</th><th>学号</th><th>姓名</th><th>专业</th><th>状态</th></tr>'+
+    res.validRows.map(function(r){var cls=r.专业==='未填写'?' class="warn"':'';return '<tr'+cls+'><td>'+r.序号+'</td><td>'+esc(r.学号)+'</td><td>'+esc(r.姓名)+'</td><td>'+esc(r.专业)+'</td><td>'+esc(r.状态)+'</td></tr>';}).join('')+'</table>';
+  document.getElementById('a1Out').innerHTML=
+    '<div class="summary"><span class="kpi ok">成功 <b>'+res.summary.success+'</b></span><span class="kpi err">跳过 <b>'+res.summary.skipped+'</b></span><span class="kpi">共 <b>'+(res.summary.success+res.summary.skipped)+'</b> 行</span></div>'+
+    '<div class="cf-issue-list" style="background:var(--warn-bg);border:1px solid #ffd591;border-radius:8px;padding:10px 14px"><b>校验提示（含行号）</b>'+issueHtml+'</div>'+
+    '<label>有效行预览（专业为空标黄）</label>'+table;
+}
+document.getElementById('a1Run').addEventListener('click',renderA1);
+document.getElementById('a1Reset').addEventListener('click',function(){
+  document.getElementById('a1Input').value='学号,姓名,专业\n2503408001,张三,信息资源管理\n2503408001,李四,档案学\nabc123,王五,图书馆学\n2503408003,赵六,\n2503408004,孙七,数据科学\n, ,';
+  renderA1();
+});
+
+// A4
+function currentStats(){
+  var counts=[+document.getElementById('a4A').value||0,+document.getElementById('a4B').value||0,+document.getElementById('a4C').value||0,+document.getElementById('a4D').value||0];
+  var total=counts.reduce(function(a,b){return a+b;},0);
+  var rate=total?Math.round(counts[0]*100/total):null;
+  return {counts:counts,total:total,rate:rate};
+}
+function renderA4(){
+  var s=currentStats();
+  var rows=["A","B","C","D"].map(function(k,i){
+    var pct=s.total?Math.round(s.counts[i]*100/s.total)+"%":"—";
+    return '<tr'+(k==='A'?' class="warn"':'')+'><td>'+k+(k==='A'?'（正确）':'')+'</td><td>'+s.counts[i]+'</td><td>'+pct+'</td></tr>';
+  }).join('');
+  var rateText=s.rate===null?'<span class="pill warn">不可计算（空状态）</span>':'<b style="color:var(--err);font-size:22px">'+s.rate+'%</b>';
+  document.getElementById('a4Out').innerHTML=
+    '<div class="summary"><span class="kpi">作答总数 <b>'+s.total+'</b></span><span class="kpi ok">正确率 '+rateText+'</span></div>'+
+    '<table><tr><th>选项</th><th>人数</th><th>占比</th></tr>'+rows+'</table>'+
+    '<p class="hint">正确率 = 正确选项(A)人数 ÷ 总作答数；口径与 answers.csv + questions.json 复算一致。</p>';
+  var csv=exportStatsCsv(101,{counts:s.counts,total:s.total,rate:s.rate});
+  document.getElementById('a4CsvPreview').textContent=csv.content;
+}
+document.getElementById('a4Run').addEventListener('click',renderA4);
+document.getElementById('a4Empty').addEventListener('click',function(){
+  document.getElementById('a4A').value=0;document.getElementById('a4B').value=0;
+  document.getElementById('a4C').value=0;document.getElementById('a4D').value=0;renderA4();
+});
+document.getElementById('a4Csv').addEventListener('click',function(){
+  var s=currentStats();var csv=exportStatsCsv(101,{counts:s.counts,total:s.total,rate:s.rate});
+  downloadText(csv.content,csv.filename);
+});
+
+// A2
+document.getElementById('a2Dedupe').addEventListener('click',function(){
+  var raw;try{raw=eval(document.getElementById('a2Input').value);}catch(e){raw=[];}
+  var out=dedupeMessages(raw,{});
+  document.getElementById('a2Out').innerHTML='<div class="summary"><span class="kpi err">输入 <b>'+raw.length+'</b> 条</span><span class="kpi ok">去重后 <b>'+out.length+'</b> 条</span><span class="kpi">跳过重复 <b>'+(raw.length-out.length)+'</b> 条</span></div>'+
+    '<pre class="code">'+esc(JSON.stringify(out,null,2))+'</pre><p class="hint">按 id 去重，重复 id 仅保留首次；seen 集合大小 = 唯一 id 数。</p>';
+});
+document.getElementById('a2Degrade').addEventListener('click',function(){
+  var log=[];var stopped=false;
+  for(var i=1;i<=3;i++){
+    if(stopped){log.push('<span class="dim">第 '+i+' 次：定时器已停止，不再空转</span>');continue;}
+    log.push('<span class="fail">第 '+i+' 次 poll：失败（模拟）</span>');
+    if(i===3){stopped=true;log.push('<span class="fail">连续 3 次失败 → clearInterval + onError 一次 → 进入降级态</span>');}
+  }
+  document.getElementById('a2Out').innerHTML='<div class="summary"><span class="kpi err">状态：同步已暂停（降级）</span></div><div class="log">'+log.join('\n')+'</div>';
+});
+document.getElementById('a2Visible').addEventListener('click',function(){
+  document.getElementById('a2Out').innerHTML='<div class="summary"><span class="kpi ok">visibilitychange → 补拉一次</span></div><p class="hint">补拉的消息仍经过 dedupeMessages()，不会产生重复；running 标志确保不叠加定时器。</p><pre class="code">[visibilitychange] 页面重新可见\n  → pullOnce() 补拉\n  → dedupeMessages(rows, seen)\n  → 新 id 渲染 / 旧 id 丢弃</pre>';
+});
+
+// A3
+function renderA3(code){
+  var hash=SHA256(trim(code)+"|"+DEMO_SALT);
+  var ok=hash===DEMO_HASH;
+  document.getElementById('a3Out').innerHTML=
+    '<div class="summary"><span class="kpi">计算摘要 <b style="font-size:13px">'+hash+'</b></span></div>'+
+    '<p>'+(ok?'<span class="pill ok">校验通过：摘要匹配</span>':'<span class="pill err">校验失败：摘要不匹配</span>')+'</p>'+
+    '<p class="hint">比对的是 SHA-256 摘要，源码不含明文码；控制台未输出任何凭据。前端摘要校验不是服务端鉴权。</p>';
+}
+document.getElementById('a3Run').addEventListener('click',function(){renderA3(document.getElementById('a3Input').value);});
+document.getElementById('a3Wrong').addEventListener('click',function(){document.getElementById('a3Input').value='wrong-code';renderA3('wrong-code');});
+
+// Data
+document.getElementById('dRun').addEventListener('click',function(){
+  var arr;try{arr=eval(document.getElementById('dRoster').value);}catch(e){arr=[];}
+  var out={课程:"信息系统分析与设计",课堂号:"ISAD",脱敏规则:"保留前4位与后3位，中间以****替代",
+    学生:arr.map(function(s,i){return{序号:i+1,学号脱敏:maskSid(s.学号),姓名:trim(s.姓名)||"（未填）",专业:trim(s.专业)||"未填写",状态:trim(s.状态)||"正常"};})};
+  window._demoRosterJson=JSON.stringify(out,null,2);
+  document.getElementById('dPreview').textContent=window._demoRosterJson;
+});
+document.getElementById('dDownload').addEventListener('click',function(){
+  if(!window._demoRosterJson){document.getElementById('dRun').click();}
+  downloadText(window._demoRosterJson,"roster.json");
+});
+
+// Self test
+document.getElementById('stRun').addEventListener('click',function(){
+  var cases=[],pass=0;
+  function t(id,name,fn){var ok=false,msg='';try{ok=!!fn();}catch(e){msg=' '+e.message;}cases.push({id:id,name:name,ok:ok,msg:msg});if(ok)pass++;}
+  var parsed=parseRosterText('学号,姓名,专业\n2503408001,张三,信息资源管理\n2503408001,李四,档案学\nabc123,王五,甲\n2503408003,赵六,\n, ,');
+  var r=validateRoster(parsed,{学号:0,姓名:1,专业:2},[]);
+  t('TC-01','重复学号给出行号并跳过',function(){return r.issues.some(function(i){return i.type==='duplicate_sid'&&i.rowNo===3;})&&r.skipped>=1;});
+  t('TC-02','非法学号给出行号并跳过',function(){return r.issues.some(function(i){return i.type==='invalid_sid'&&i.rowNo===4;});});
+  t('TC-03','空行跳过并计入汇总',function(){return r.issues.some(function(i){return i.type==='empty_row';});});
+  t('TC-04','专业为空填未填写并标记',function(){return r.validRows.some(function(x){return x.专业==='未填写';})&&r.issues.some(function(i){return i.type==='empty_major';});});
+  t('TC-06','消息按 id 去重',function(){return dedupeMessages([{id:1},{id:1},{id:2}],{}).length===2;});
+  t('TC-08','无作答统计导出空状态',function(){return exportStatsCsv(1,{counts:[0,0,0,0],total:0,rate:null}).content.indexOf('不可计算')>-1;});
+  t('TC-09','统计 CSV 含占比与正确率',function(){var csv=exportStatsCsv(101,{counts:[2,1,1,0],total:4,rate:50});return csv.content.indexOf('50%')>-1&&csv.content.indexOf('\ufeff')===0;});
+  t('TC-11','名单入仓 JSON 不含明文学号',function(){return maskSid('2503408001')==='2503****001'&&maskSid('2503408001').indexOf('2503408001')===-1;});
+  t('TC-13','教师码摘要校验（演示码，非生产码）',function(){return SHA256('demo1234|'+DEMO_SALT)===DEMO_HASH&&SHA256('wrong|'+DEMO_SALT)!==DEMO_HASH;});
+  t('TC-14','v1.0 名单解析保持兼容',function(){var p=parseRosterText('学号,姓名\n2503408001,张三');return p.rows.length===1&&p.hasHeader;});
+  t('TC-15','名单 JSON 状态字段保持 v1.0 口径',function(){return r.validRows[0].状态==='正常';});
+  var log=['<span class="dim">演示台精简自检：11 项，与 06-测试报告.md 同口径（完整 14 条见 Node 测试脚本）</span>',''];
+  cases.forEach(function(c){log.push('<span class="'+(c.ok?'pass':'fail')+'">'+(c.ok?'PASS':'FAIL')+'</span>  '+c.id+' '+c.name+c.msg);});
+  log.push('');log.push('<span class="'+(pass===cases.length?'pass':'fail')+'">ALL '+(pass===cases.length?'PASS':'FAIL')+': '+pass+' / '+cases.length+' cases</span>');
+  document.getElementById('stLog').innerHTML=log.join('\n');
+});
+
+// 初始化展示
+renderA1();renderA4();
+</script>
+</body>
+</html>
