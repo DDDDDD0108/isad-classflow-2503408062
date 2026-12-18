@@ -1,5 +1,39 @@
 # CHANGELOG
 
+## [教材随堂测·方向4] - 2026-12-18
+
+### Added
+
+- `05-实施成果/教材嵌入站点/`：自包含教材改造副本（只读复制教师 `style.css`/`app.js`/`vendor`/`classflow*.js`/`data-export.js`），目录结构与教师站一致。
+  - `html教材/ch08.html`：基于教师 ch08 增量插入 3 个随堂测占位符（8.1/8.2/8.5）与脚本引用。
+  - `textbook-quiz.js`：随堂测注入脚本——题库、作答（localStorage）、按 id 去重、统计（占比/正确率/空状态）、CSV 导出、脱敏入仓文本；独立挂 `window.CFQuiz`，不覆盖 `ClassFlow`。
+  - `html教材/index.html`、`pages/appendix.html`：补齐门户与附录占位页，消除导航死链。
+- `05-实施成果/教材嵌入说明.md`：嵌入位置、通信方式、与 app.js/classflow.js 兼容关系、运行与实测步骤、核验输出。
+
+### Changed
+
+- `README.md`、`05-实施成果/README.md`、`07-部署交付.md`、`04-详细设计.md`：把数字教材随堂测列为主成果（方向 4），演示台降为辅助成果；补嵌入路径与兼容说明。
+- D8 三文件追加 A14（用户对 A13 方向的纠正），CHANGELOG 留痕。
+
+### Reason
+
+- 用户纠正 A13：要的是考试方向 4「数字教材内嵌随堂测」，而非独立演示台。以脚本注入实现"读到哪、练到哪"，复用 A2/A4/脱敏口径，离线可跑、不碰生产数据。
+
+### Verification
+
+```bash
+cd 05-实施成果/教材嵌入站点
+node --check textbook-quiz.js && node --check classflow.js && node --check classflow-cloud.js  # exit 0
+# Node DOM 桩：3 题渲染 / 去重 / 正确率 50% / 空状态 / CSV BOM 全通过
+# 资源引用：ch08/index 的 ../ 引用逐个核对，全部 OK
+```
+
+### Pending
+
+- 课堂现场用浏览器打开教材页，按 `教材嵌入说明.md` §4 逐项验证并补截图；不预填"通过"。
+
+---
+
 ## [现场演示台] - 2026-12-18
 
 ### Added
