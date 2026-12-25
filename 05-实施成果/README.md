@@ -8,9 +8,9 @@
 
 ### 0.1 主成果：数字教材随堂测（方向 4）
 
-- **文件**：`教材嵌入站点/html教材/ch08.html` + `教材嵌入站点/textbook-quiz.js`，配套说明见 `教材嵌入说明.md`。
-- **运行**：`cd 教材嵌入站点 && python -m http.server 8000`，浏览 `http://localhost:8000/html教材/ch08.html`。
-- **能力**：在 8.1 / 8.2 / 8.5 正文嵌入随堂测，作答后显示占比与正确率、可导出 CSV、可查看脱敏入仓文本；空状态显示"不可计算"。与 `app.js` / `classflow.js` 的 dock 共存，不覆盖 `window.ClassFlow`。
+- **文件**：`教材嵌入站点/html教材/ch01.html` ~ `ch09.html` + `教材嵌入站点/textbook-quiz.js` + 站点根 `选课名单.json`（75 人），配套说明见 `教材嵌入说明.md`。
+- **运行**：`cd 教材嵌入站点 && python -m http.server 8000`，浏览 `http://localhost:8000/html教材/index.html` 任选章节；也可直达 `http://localhost:8000/html教材/ch08.html`。
+- **能力**：全 9 章正文核心小节后共嵌 19 题，作答后显示占比与正确率、可导出 CSV、可查看脱敏入仓文本；空状态显示"不可计算"。与 `app.js` / `classflow.js` 的 dock 共存，不覆盖 `window.ClassFlow`；ClassFlow 首次启动自动载入教师新发 75 人名单。
 - **边界**：本地 localStorage 存储，不联网、不写云端生产数据。
 
 ### 0.2 辅助成果：改进项演示台
